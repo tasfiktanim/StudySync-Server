@@ -1077,7 +1077,28 @@ async function run() {
       }
     });
 
+// Update user profile
 
+app.get('/:email', verifyFBToken, async (req, res) => {
+  const email = req.params.email;
+  const user = await client.db('studySync').collection('users').findOne({ email });
+  if (!user) return res.status(404).json({ message: 'User not found' });
+  res.json(user);
+});
+
+// Update user profile
+app.put('/:email', verifyFBToken, async (req, res) => {
+  const email = req.params.email;
+  const { name, phone, address, photoURL } = req.body;
+
+  const result = await client.db('studySync').collection('users').updateOne(
+    { email },
+    { $set: { name, phone, address, photoURL } },
+    { upsert: true } 
+  );
+
+  res.json({ message: 'Profile updated', result });
+});
 
 
 
